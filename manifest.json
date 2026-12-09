@@ -1,0 +1,10 @@
+{
+  "name": "Meu Treino",
+  "short_name": "Meu Treino",
+  "description": "Diário pessoal de musculação",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10120f",
+  "theme_color": "#10120f",
+  "lang": "pt-BR"
+}
