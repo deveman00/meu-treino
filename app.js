@@ -49,22 +49,56 @@
     ["Agachamento livre", "Quadríceps", "Barra"], ["Leg press 45°", "Quadríceps", "Máquina"], ["Cadeira extensora", "Quadríceps", "Máquina"],
     ["Mesa flexora", "Posteriores", "Máquina"], ["Levantamento terra romeno", "Posteriores", "Barra"], ["Elevação pélvica", "Glúteos", "Barra"],
     ["Panturrilha em pé", "Panturrilhas", "Máquina"], ["Prancha", "Abdômen", "Peso corporal"], ["Abdominal na polia", "Abdômen", "Polia"],
-    ["Encolhimento com halteres", "Ombros", "Halteres"], ["Rosca punho", "Antebraços", "Halteres"]
+    ["Encolhimento com halteres", "Ombros", "Halteres"], ["Rosca punho", "Antebraços", "Halteres"],
+    ["Supino reto com halteres", "Peito", "Halteres"], ["Supino inclinado com barra", "Peito", "Barra"], ["Supino declinado com barra", "Peito", "Barra"],
+    ["Crucifixo com halteres", "Peito", "Halteres"], ["Crossover na polia alta", "Peito", "Polia"], ["Crossover na polia baixa", "Peito", "Polia"],
+    ["Flexão de braços", "Peito", "Peso corporal"], ["Peck deck", "Peito", "Máquina"],
+    ["Barra fixa", "Costas", "Peso corporal"], ["Puxada com pegada neutra", "Costas", "Polia"], ["Puxada com pegada fechada", "Costas", "Polia"],
+    ["Remada unilateral com halter", "Costas", "Halteres"], ["Remada cavalinho", "Costas", "Barra T"], ["Remada articulada", "Costas", "Máquina"],
+    ["Remada com apoio no peito", "Costas", "Máquina"], ["Pulldown com braços retos", "Costas", "Polia"],
+    ["Desenvolvimento com barra", "Ombros", "Barra"], ["Desenvolvimento na máquina", "Ombros", "Máquina"], ["Elevação frontal com halteres", "Ombros", "Halteres"],
+    ["Crucifixo inverso", "Ombros", "Máquina"], ["Face pull", "Ombros", "Polia"], ["Elevação lateral na polia", "Ombros", "Polia"], ["Desenvolvimento Arnold", "Ombros", "Halteres"],
+    ["Rosca Scott", "Bíceps", "Barra"], ["Rosca alternada inclinada", "Bíceps", "Halteres"], ["Rosca concentrada", "Bíceps", "Halteres"],
+    ["Rosca na polia", "Bíceps", "Polia"], ["Rosca no banco Scott", "Bíceps", "Máquina"], ["Rosca inversa", "Bíceps", "Barra"],
+    ["Tríceps francês com halter", "Tríceps", "Halteres"], ["Tríceps testa", "Tríceps", "Barra"], ["Extensão de tríceps acima da cabeça", "Tríceps", "Polia"],
+    ["Supino fechado", "Tríceps", "Barra"], ["Tríceps coice", "Tríceps", "Halteres"], ["Extensão unilateral de tríceps", "Tríceps", "Polia"],
+    ["Rosca inversa de punho", "Antebraços", "Barra"], ["Farmer walk", "Antebraços", "Halteres"], ["Wrist roller", "Antebraços", "Rolo"],
+    ["Rosca martelo cruzada", "Antebraços", "Halteres"], ["Pinça de anilhas", "Antebraços", "Anilhas"],
+    ["Agachamento frontal", "Quadríceps", "Barra"], ["Agachamento goblet", "Quadríceps", "Halteres"], ["Agachamento hack", "Quadríceps", "Máquina"],
+    ["Agachamento no Smith", "Quadríceps", "Máquina"], ["Afundo", "Quadríceps", "Halteres"], ["Passada no Smith", "Quadríceps", "Máquina"],
+    ["Step-up", "Quadríceps", "Caixa"], ["Agachamento búlgaro", "Quadríceps", "Halteres"],
+    ["Cadeira flexora", "Posteriores", "Máquina"], ["Flexora deitada", "Posteriores", "Máquina"], ["Flexora unilateral em pé", "Posteriores", "Máquina"],
+    ["Levantamento terra com pernas rígidas", "Posteriores", "Barra"], ["Nordic curl", "Posteriores", "Peso corporal"],
+    ["Ponte de glúteos", "Glúteos", "Peso corporal"], ["Coice de glúteo na polia", "Glúteos", "Polia"], ["Abdução de quadril na máquina", "Glúteos", "Máquina"],
+    ["Abdução de quadril na polia", "Glúteos", "Polia"], ["Agachamento sumô", "Glúteos", "Halteres"], ["Pull-through na polia", "Glúteos", "Polia"],
+    ["Panturrilha sentada", "Panturrilhas", "Máquina"], ["Panturrilha no leg press", "Panturrilhas", "Máquina"], ["Panturrilha unilateral em pé", "Panturrilhas", "Halteres"],
+    ["Panturrilha no Smith", "Panturrilhas", "Máquina"], ["Panturrilha donkey", "Panturrilhas", "Máquina"],
+    ["Elevação de joelhos na barra", "Abdômen", "Peso corporal"], ["Abdominal reverso", "Abdômen", "Peso corporal"], ["Ab wheel", "Abdômen", "Roda abdominal"],
+    ["Dead bug", "Abdômen", "Peso corporal"], ["Prancha lateral", "Abdômen", "Peso corporal"], ["Russian twist", "Abdômen", "Anilha"],
+    ["Abdominal bicicleta", "Abdômen", "Peso corporal"]
   ].map(([name, group, equipment], i) => ({
     id: `base-${i + 1}`, name, group, equipment, secondary: MUSCLE_DETAILS[group][0],
-    description: EXERCISE_GUIDES[name], cues: MUSCLE_DETAILS[group][1],
+    description: EXERCISE_GUIDES[name] || `Exercício de ${group.toLowerCase()} com ${equipment.toLowerCase()}.`,
+    cues: MUSCLE_DETAILS[group][1],
     tips: "Ajuste a carga à sua capacidade, mantenha o movimento sem dor e peça orientação profissional quando necessário.",
     custom: false
   }));
+
+  function mergeExercises(savedExercises = []) {
+    const savedById = new Map(savedExercises.map(exercise => [exercise.id, exercise]));
+    const defaults = DEFAULT_EXERCISES.map(exercise => ({
+      ...exercise,
+      ...(savedById.get(exercise.id) || {})
+    }));
+    const custom = savedExercises.filter(exercise => !DEFAULT_EXERCISES.some(base => base.id === exercise.id));
+    return [...defaults, ...custom];
+  }
 
   function initialState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
       if (saved && typeof saved === "object") return {
-        routines: saved.routines || [], exercises: (saved.exercises || DEFAULT_EXERCISES).map(exercise => {
-          const base = DEFAULT_EXERCISES.find(item => item.id === exercise.id);
-          return base ? { ...base, ...exercise, secondary: exercise.secondary || base.secondary, description: exercise.description || base.description, cues: exercise.cues || base.cues, tips: exercise.tips || base.tips } : exercise;
-        }),
+        routines: saved.routines || [], exercises: mergeExercises(saved.exercises || []),
         history: saved.history || [], reminders: saved.reminders || [], measures: saved.measures || [],
         profile: saved.profile || { name: "", weight: "", height: "", goal: "", level: "" },
         settings: saved.settings || { autoRest: true, defaultRest: 90, notifications: false },
@@ -118,6 +152,19 @@
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   };
   const groupList = ["Peito", "Costas", "Ombros", "Bíceps", "Tríceps", "Antebraços", "Quadríceps", "Posteriores", "Glúteos", "Panturrilhas", "Abdômen"];
+
+  function exerciseOptions(selectedId = "") {
+    const groups = groupList.map(group => {
+      const exercises = state.exercises.filter(exercise => exercise.group === group);
+      if (!exercises.length) return "";
+      return `<optgroup label="${esc(group)}">${exercises.map(exercise => `<option value="${esc(exercise.id)}" ${selectedId === exercise.id ? "selected" : ""}>${esc(exercise.name)} · ${esc(exercise.equipment || "Sem equipamento")}</option>`).join("")}</optgroup>`;
+    });
+    const otherExercises = state.exercises.filter(exercise => !groupList.includes(exercise.group));
+    if (otherExercises.length) {
+      groups.push(`<optgroup label="Outros">${otherExercises.map(exercise => `<option value="${esc(exercise.id)}" ${selectedId === exercise.id ? "selected" : ""}>${esc(exercise.name)}</option>`).join("")}</optgroup>`);
+    }
+    return groups.join("");
+  }
 
   function persist({ cloud = true } = {}) {
     try {
@@ -623,10 +670,9 @@
     const routine = routineById(routineId);
     if (!routine) return;
     const entry = routine.exercises.find(item => item.id === entryId);
-    const options = state.exercises.map(exercise => `<option value="${exercise.id}">${esc(exercise.name)} · ${esc(exercise.group)}</option>`).join("");
     const fields = `<input type="hidden" name="routineId" value="${routine.id}">
       <input type="hidden" name="entryId" value="${esc(entryId)}">
-      <div class="field"><label>Exercício</label><select class="select" name="exerciseId" required>${state.exercises.map(exercise => `<option value="${exercise.id}" ${entry?.exerciseId === exercise.id ? "selected" : ""}>${esc(exercise.name)} · ${esc(exercise.group)}</option>`).join("")}</select></div>
+      <div class="field"><label>Exercício</label><select class="select" name="exerciseId" required>${exerciseOptions(entry?.exerciseId)}</select></div>
       <div class="field-grid">${field("Séries", "sets", entry?.sets || "3", "number", "", 'min="1" max="30" required')}${field("Repetições", "reps", entry?.reps || "8–12", "text", "Ex.: 8–12", 'required')}${field("Carga sugerida (kg)", "weight", entry?.weight ?? "0", "number", "", 'min="0" step="0.5"')}<div class="field"><label>Descanso</label><select class="select" name="rest">${[30, 45, 60, 90, 120, 180].map(value => `<option value="${value}" ${value === (entry?.rest || state.settings.defaultRest) ? "selected" : ""}>${value} s</option>`).join("")}</select></div></div>
       ${field("Observações", "notes", entry?.notes || "", "text", "Opcional")}`;
     modalForm(`${entry ? "Editar" : "Adicionar"} exercício · ${routine.name}`, "routine-exercise", fields, entry ? "Salvar exercício" : "Adicionar à rotina");
@@ -665,8 +711,7 @@
   }
 
   function openSessionExerciseModal() {
-    const options = state.exercises.map(exercise => `<option value="${exercise.id}">${esc(exercise.name)} · ${esc(exercise.group)}</option>`).join("");
-    const fields = `<div class="field"><label>Exercício</label><select class="select" name="exerciseId" required>${options}</select></div>
+    const fields = `<div class="field"><label>Exercício</label><select class="select" name="exerciseId" required>${exerciseOptions()}</select></div>
       <div class="field-grid">${field("Séries", "sets", "3", "number", "", 'min="1" max="30" required')}${field("Repetições", "reps", "8–12", "text", "Ex.: 8–12", "required")}${field("Carga sugerida (kg)", "weight", "0", "number", "", 'min="0" step="0.5"')}<div class="field"><label>Descanso</label><select class="select" name="rest">${[30, 45, 60, 90, 120, 180].map(value => `<option value="${value}" ${value === state.settings.defaultRest ? "selected" : ""}>${value} s</option>`).join("")}</select></div></div>`;
     modalForm("Adicionar ao treino ativo", "session-exercise", fields, "Adicionar exercício");
   }
@@ -1122,8 +1167,9 @@
     }
     const payload = rows[0].payload || {};
     for (const key of ["routines", "exercises", "history", "reminders", "measures", "profile", "settings", "activeWorkout"]) {
-      if (key in payload) state[key] = payload[key];
+      if (key in payload && key !== "exercises") state[key] = payload[key];
     }
+    state.exercises = mergeExercises(payload.exercises || state.exercises);
     state.cloud.ownerId = userId;
     state.cloud.syncReady = true;
     persist({ cloud: false });

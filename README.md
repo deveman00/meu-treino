@@ -11,7 +11,7 @@ Abra `index.html` em um navegador moderno. Para usar o Service Worker, notifica�
 - Criar, editar, duplicar e excluir rotinas; definir divisão, dias da semana, exercícios, séries, repetições, carga e descanso.
 - Treino ativo com registro de carga, repetições, RIR, RPE e observações; descanso com pausa/retomada, reinício, pulo, som e vibração quando disponíveis. O tempo usa timestamps e continua correto ao navegar ou deixar a aba em segundo plano.
 - Histórico detalhado e editável, volume calculado por série (carga × repetições), estatísticas, recordes por carga, frequência semanal e evolução do peso corporal.
-- Biblioteca inicial de exercícios e cadastro de exercícios personalizados.
+- Biblioteca com mais de 90 exercícios comuns, agrupados pelos 11 grupos musculares nos seletores de rotina e treino ativo; cadastro de exercícios personalizados. O catálogo padrão é atualizado sem remover exercícios pessoais já salvos.
 - Lembretes com Notification API quando autorizados. Sem um serviço de push, lembretes agendados só podem ser verificados enquanto o site estiver aberto; o navegador e o dispositivo também podem restringir notificações.
 - Salvamento automático local, backup/restauração JSON e exportação CSV.
 - Cadastro/login/recuperação via Supabase Auth e sincronização do documento de dados por usuário, após configurar a URL/chave pública e executar `schema.sql`.
