@@ -94,6 +94,7 @@
   let historyQuery = "";
   let syncTimer = 0;
   let audioContext = null;
+  let deferredInstallPrompt = null;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -204,6 +205,7 @@
     }).filter(Boolean).sort((a, b) => new Date(b.sessionDate) - new Date(a.sessionDate)).slice(0, 3);
     return `
       ${pageHeading(`Olá, ${esc(name)} 👋`, new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date()))}
+      ${showInstallOption() ? `<div class="card install-card"><div class="install-mark">M</div><div class="install-copy"><strong>Leve seu treino com você</strong><span>Adicione o Meu Treino à tela inicial do celular.</span></div>${actionButton("Instalar", "install-app", "btn btn-primary btn-small")}</div>` : ""}
       <div class="grid stats-grid">
         <div class="card stat-card"><div class="stat-label">Treinos nesta semana</div><div class="stat-icon">▤</div><div class="stat-value">${weekly.length}</div><div class="stat-foot">sessões registradas</div></div>
         <div class="card stat-card"><div class="stat-label">Tempo de treino</div><div class="stat-icon">◷</div><div class="stat-value">${fmtDuration(seconds)}</div><div class="stat-foot">nesta semana</div></div>
@@ -544,6 +546,7 @@
       case "skip-rest": if (state.activeWorkout) { state.activeWorkout.rest = null; persist(); render(); } break;
       case "finish-workout": finishWorkout(); break;
       case "fullscreen": toggleFullscreen(); break;
+      case "install-app": installApp(); break;
       case "new-exercise": openExerciseModal(); break;
       case "edit-exercise": openExerciseModal(exerciseById(id)); break;
       case "delete-exercise": if (confirm("Excluir este exercício personalizado?")) { state.exercises = state.exercises.filter(item => item.id !== id); persist(); render(); toast("Exercício excluído."); } break;
@@ -575,6 +578,32 @@
       if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
       if (audioContext.state === "suspended") audioContext.resume();
     } catch (error) { console.info("Áudio de descanso indisponível neste dispositivo.", error); }
+  }
+
+  function showInstallOption() {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    return window.matchMedia("(max-width: 720px)").matches && !standalone;
+  }
+
+  async function installApp() {
+    if (deferredInstallPrompt) {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") toast("Meu Treino instalado no celular.");
+        deferredInstallPrompt = null;
+        render();
+      } catch (error) {
+        toast(`Não foi possível iniciar a instalação: ${error.message}`, true);
+      }
+      return;
+    }
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const instructions = isIOS
+      ? `<p class="subheading">No Safari, toque em <strong>Compartilhar</strong> <span aria-label="ícone compartilhar">□↑</span> e escolha <strong>Adicionar à Tela de Início</strong>. Confirme em <strong>Adicionar</strong>.</p>`
+      : `<p class="subheading">Abra o menu do navegador <strong>⋮</strong> e escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</p>`;
+    openModal("Instalar no celular", `<div class="modal-body">${instructions}<p class="field-help">Se a opção não aparecer, abra este site no navegador principal do celular e tente novamente.</p></div>`);
   }
 
   function openRoutineModal(routine = null) {
@@ -1111,6 +1140,19 @@
     }
   }
 
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (currentPage === "dashboard" && showInstallOption()) render();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (currentPage === "dashboard") render();
+    toast("Meu Treino instalado no celular.");
+  });
+  window.matchMedia("(max-width: 720px)").addEventListener?.("change", () => {
+    if (currentPage === "dashboard") render();
+  });
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Service Worker indisponível neste endereço.", error));
   }
