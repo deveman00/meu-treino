@@ -252,7 +252,7 @@
     }).filter(Boolean).sort((a, b) => new Date(b.sessionDate) - new Date(a.sessionDate)).slice(0, 3);
     return `
       ${pageHeading(`Olá, ${esc(name)} 👋`, new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date()))}
-      ${showInstallOption() ? `<div class="card install-card"><div class="install-mark">M</div><div class="install-copy"><strong>Leve seu treino com você</strong><span>Adicione o Meu Treino à tela inicial do celular.</span></div>${actionButton("Instalar", "install-app", "btn btn-primary btn-small")}</div>` : ""}
+      ${showInstallOption() ? `<div class="card install-card"><img class="install-mark" src="assets/logo-onca.png" alt=""><div class="install-copy"><strong>Leve seu treino com você</strong><span>Adicione o Meu Treino à tela inicial do celular.</span></div>${actionButton("Instalar", "install-app", "btn btn-primary btn-small")}</div>` : ""}
       <div class="grid stats-grid">
         <div class="card stat-card"><div class="stat-label">Treinos nesta semana</div><div class="stat-icon">▤</div><div class="stat-value">${weekly.length}</div><div class="stat-foot">sessões registradas</div></div>
         <div class="card stat-card"><div class="stat-label">Tempo de treino</div><div class="stat-icon">◷</div><div class="stat-value">${fmtDuration(seconds)}</div><div class="stat-foot">nesta semana</div></div>
@@ -389,12 +389,25 @@
   function renderHistory() {
     const sessions = state.history.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).filter(session => `${session.name} ${session.notes || ""}`.toLowerCase().includes(historyQuery.toLowerCase()));
     const action = state.history.length ? `<div class="session-controls">${state.history.length > 1 ? actionButton("⇄ Comparar treinos", "compare-sessions", "btn") : ""}${actionButton("↓ Exportar CSV", "export-csv", "btn")}</div>` : "";
+    const dayGroups = new Map();
+    sessions.forEach(session => {
+      const key = new Date(session.date).toDateString();
+      if (!dayGroups.has(key)) dayGroups.set(key, []);
+      dayGroups.get(key).push(session);
+    });
     return `${pageHeading("Histórico de treinos", `${state.history.length} sessões registradas. Seus dados, sem atalhos.`, action)}
       <div class="filters"><input id="history-search" class="input" placeholder="Filtrar por nome ou observação..." value="${esc(historyQuery)}"></div>
-      <div class="card">${sessions.length ? sessions.map(session => `<article class="history-item"><div class="history-top"><div><h3>${esc(session.name)}</h3><div class="subheading">${fmtDate(session.date)} · ${fmtTime(session.date)} · ${fmtDuration(session.duration)}</div></div><div class="list-trailing"><span class="pill">${logVolume(session.logs).toLocaleString("pt-BR")} kg</span></div></div>
-        <div class="routine-meta" style="margin:10px 0">${countText(new Set(session.logs.map(log => log.exerciseName)).size, "exercício")} · ${countText(session.logs.length, "série")}</div>
-        <div class="list-stack">${session.logs.map((log, index) => `<div class="list-row"><div><div class="list-primary">${esc(log.exerciseName)} · Série ${log.setNumber}</div><div class="list-secondary">${log.weight} kg × ${log.reps} reps${log.rir !== "" ? ` · RIR ${log.rir}` : ""}${log.rpe !== "" ? ` · RPE ${log.rpe}` : ""}${log.notes ? ` · ${esc(log.notes)}` : ""}</div></div><button class="icon-btn" data-action="edit-log" data-id="${session.id}" data-index="${index}" aria-label="Editar série">✎</button></div>`).join("")}</div>
-        ${session.notes ? `<p class="subheading" style="margin:12px 0 0">Nota: ${esc(session.notes)}</p>` : ""}</article>`).join("") : emptyState("◷", "Seu histórico está vazio", "Finalize seu primeiro treino para ter um registro completo.")}</div>`;
+      <div class="card">${dayGroups.size ? `<div class="history-list">${[...dayGroups.entries()].map(([dayKey, daySessions]) => {
+        const first = daySessions[0];
+        const exercises = new Set(daySessions.flatMap(session => session.logs.map(log => log.exerciseName))).size;
+        const sets = daySessions.reduce((total, session) => total + session.logs.length, 0);
+        const volume = daySessions.reduce((total, session) => total + logVolume(session.logs), 0);
+        return `<button class="history-day" type="button" data-action="open-history-day" data-id="${esc(dayKey)}">
+          <span class="history-day-icon"><img src="assets/logo-onca.png" alt=""></span>
+          <span><h3>${fmtDate(first.date)}</h3><span class="history-day-summary">${countText(daySessions.length, "treino")} · ${countText(exercises, "exercício")} · ${countText(sets, "série")}</span></span>
+          <span><span class="pill">${volume.toLocaleString("pt-BR")} kg</span><span class="history-day-arrow" style="margin-left:10px">›</span></span>
+        </button>`;
+      }).join("")}</div>` : emptyState("◷", "Seu histórico está vazio", "Finalize seu primeiro treino para ter um registro completo.")}</div>`;
   }
 
   function renderReminders() {
@@ -412,7 +425,7 @@
     const max = Math.max(1, ...sorted.map(item => num(item.weight)));
     return `${pageHeading("Meu perfil", "Suas informações e medidas corporais.")}
       <div class="grid profile-grid">
-        <div class="card"><div style="display:flex;align-items:center;gap:14px;margin-bottom:20px"><div class="profile-avatar">${esc((state.profile.name || "MT").split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase())}</div><div><h2 style="margin:0 0 3px">${esc(state.profile.name || "Seu perfil")}</h2><div class="subheading">${esc(state.profile.goal || "Defina seu objetivo de treino")}</div></div></div>
+        <div class="card"><div style="display:flex;align-items:center;gap:14px;margin-bottom:20px"><div class="profile-avatar"><img src="assets/logo-onca.png" alt="Logo Meu Treino"></div><div><h2 style="margin:0 0 3px">${esc(state.profile.name || "Seu perfil")}</h2><div class="subheading">${esc(state.profile.goal || "Defina seu objetivo de treino")}</div></div></div>
           <form id="profile-form" class="field-grid">
             <div class="field full"><label for="profile-name">Nome</label><input id="profile-name" class="input" name="name" value="${esc(state.profile.name)}" placeholder="Como podemos te chamar?"></div>
             <div class="field"><label for="profile-weight">Peso atual (kg)</label><input id="profile-weight" class="input" name="weight" type="number" min="0" step="0.1" value="${esc(state.profile.weight)}" placeholder="Ex.: 72,5"></div>
@@ -610,6 +623,7 @@
       case "clear-data": clearData(); break;
       case "save-profile": break;
       case "edit-log": openEditLogModal(id, num(button.dataset.index)); break;
+      case "open-history-day": openHistoryDayModal(id); break;
       case "compare-sessions": openCompareModal(); break;
       case "cloud-login": saveCloudConfig().then(cloudLogin).catch(err => toast(err.message, true)); break;
       case "cloud-signup": saveCloudConfig().then(cloudSignup).catch(err => toast(err.message, true)); break;
@@ -736,6 +750,27 @@
       <div class="field-grid">${field("Carga (kg)", "weight", log.weight, "number", "", 'min="0" step="0.1" required')}${field("Repetições", "reps", log.reps, "number", "", 'min="0" required')}${field("RIR", "rir", log.rir, "number", "Opcional", 'min="0" max="10"')}${field("RPE", "rpe", log.rpe, "number", "Opcional", 'min="1" max="10" step="0.5"')}</div>
       ${field("Observações", "notes", log.notes || "", "text", "Opcional")}<input type="hidden" name="sessionId" value="${sessionId}"><input type="hidden" name="index" value="${index}">`;
     modalForm("Editar série registrada", "edit-log", fields);
+  }
+
+  function openHistoryDayModal(dayKey) {
+    const sessions = state.history.slice().sort((a, b) => new Date(a.date) - new Date(b.date)).filter(session => new Date(session.date).toDateString() === dayKey);
+    if (!sessions.length) return;
+    const body = `<div class="history-detail">${sessions.map(session => {
+      const exerciseGroups = new Map();
+      session.logs.forEach(log => {
+        if (!exerciseGroups.has(log.exerciseName)) exerciseGroups.set(log.exerciseName, []);
+        exerciseGroups.get(log.exerciseName).push(log);
+      });
+      return `<article class="history-session">
+        <div class="history-session-head"><div><h3>${esc(session.name)}</h3><div class="subheading">${fmtTime(session.date)} · ${fmtDuration(session.duration)}</div></div><span class="pill">${logVolume(session.logs).toLocaleString("pt-BR")} kg</span></div>
+        <div class="history-exercises">${[...exerciseGroups.entries()].map(([exerciseName, logs]) => `<div class="history-exercise">
+          <div class="history-exercise-name">${esc(exerciseName)}</div>
+          ${logs.map(log => `<div class="history-set"><span>Série ${esc(log.setNumber)}</span><span>${log.weight} kg × ${log.reps} reps${log.rir !== "" ? ` · RIR ${log.rir}` : ""}${log.rpe !== "" ? ` · RPE ${log.rpe}` : ""}${log.notes ? ` · ${esc(log.notes)}` : ""}</span></div>`).join("")}
+        </div>`).join("")}</div>
+        ${session.notes ? `<p class="subheading" style="margin:0;padding:0 14px 14px">Nota: ${esc(session.notes)}</p>` : ""}
+      </article>`;
+    }).join("")}</div>`;
+    openModal(fmtDate(sessions[0].date), body);
   }
 
   function openCompareModal() {
